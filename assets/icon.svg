@@ -11,6 +11,7 @@
   than 1/16 of the canvas.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>NoYouTubeShorts</title>
   <rect width="128" height="128" rx="28" fill="#c00000" />
 
   <!-- Portrait frame: the shape short-form video is always presented in. -->

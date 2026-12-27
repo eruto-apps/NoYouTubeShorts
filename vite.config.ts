@@ -1,7 +1,7 @@
 import { crx, defineManifest } from "@crxjs/vite-plugin";
 import { defineConfig } from "vite";
 
-const manifest = defineManifest({
+const manifest = defineManifest<string>({
 	manifest_version: 3,
 	name: "NoYouTubeShorts",
 	version: "0.1.0",
@@ -43,7 +43,6 @@ const manifest = defineManifest({
 	],
 });
 
-// biome-ignore lint/style/noDefaultExport: Vite requires the config as a default export
 export default defineConfig({
 	plugins: [crx({ manifest })],
 });
