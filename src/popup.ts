@@ -16,6 +16,10 @@ import {
 const list = document.getElementById("settings");
 const status = document.getElementById("status");
 
+function t(key: string, fallback: string): string {
+	return chrome.i18n?.getMessage(key) || fallback;
+}
+
 function announce(message: string): void {
 	if (!status) return;
 	status.textContent = message;
@@ -38,15 +42,15 @@ function renderRow(
 
 	const text = document.createElement("span");
 	text.className = "label-text";
-	text.textContent = item.label;
+	text.textContent = t(item.labelKey, item.fallbackLabel);
 
 	label.append(input, text);
 	row.append(label);
 
-	if (item.note) {
+	if (item.noteKey && item.fallbackNote) {
 		const note = document.createElement("p");
 		note.className = "note";
-		note.textContent = item.note;
+		note.textContent = t(item.noteKey, item.fallbackNote);
 		row.append(note);
 	}
 
@@ -54,11 +58,15 @@ function renderRow(
 		input.disabled = true;
 		try {
 			await saveSetting(item.key, input.checked);
-			announce(input.checked ? "オンにしました" : "オフにしました");
+			announce(
+				input.checked
+					? t("statusEnabled", "Turned on")
+					: t("statusDisabled", "Turned off"),
+			);
 		} catch {
 			// Put the switch back so it never shows a state that was not stored.
 			input.checked = !input.checked;
-			announce("保存できませんでした");
+			announce(t("statusSaveError", "Failed to save"));
 		} finally {
 			input.disabled = false;
 		}
@@ -69,6 +77,9 @@ function renderRow(
 
 async function main(): Promise<void> {
 	if (!list) return;
+	const uiLang = chrome.i18n?.getUILanguage?.();
+	if (uiLang) document.documentElement.lang = uiLang;
+	list.setAttribute("aria-label", t("settingsAriaLabel", "Settings"));
 	const settings = await loadSettings();
 	for (const item of SETTING_LABELS) {
 		list.append(renderRow(settings, item));

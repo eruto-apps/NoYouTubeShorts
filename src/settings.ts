@@ -27,23 +27,40 @@ export const DEFAULT_SETTINGS: Settings = {
 	hideRelatedAndSubscriptions: true,
 };
 
-/** Order and labels for the popup. Keeping them here keeps the UI in sync. */
+/** Order and i18n message keys for the popup. Keeping them here keeps the UI in sync. */
 export const SETTING_LABELS: {
 	key: keyof Settings;
-	label: string;
-	note?: string;
+	labelKey: string;
+	fallbackLabel: string;
+	noteKey?: string;
+	fallbackNote?: string;
 }[] = [
 	{
 		key: "redirectShorts",
-		label: "Shorts を開いたら通常の YouTube へ戻す",
-		note: "URL が /shorts/ のときにリダイレクトする",
+		labelKey: "settingRedirectLabel",
+		fallbackLabel: "Redirect Shorts back to normal YouTube",
+		noteKey: "settingRedirectNote",
+		fallbackNote: "Redirects when the URL starts with /shorts/",
 	},
-	{ key: "hideSidebarLink", label: "左メニューの Shorts を隠す" },
-	{ key: "hideHomeShelf", label: "ホームの Shorts 棚を隠す" },
-	{ key: "hideSearchResults", label: "検索結果の Shorts を隠す" },
+	{
+		key: "hideSidebarLink",
+		labelKey: "settingHideSidebarLabel",
+		fallbackLabel: "Hide Shorts in the navigation menu",
+	},
+	{
+		key: "hideHomeShelf",
+		labelKey: "settingHideHomeLabel",
+		fallbackLabel: "Hide Shorts shelf on the home feed",
+	},
+	{
+		key: "hideSearchResults",
+		labelKey: "settingHideSearchLabel",
+		fallbackLabel: "Hide Shorts in search results",
+	},
 	{
 		key: "hideRelatedAndSubscriptions",
-		label: "関連動画と登録チャンネルの Shorts を隠す",
+		labelKey: "settingHideRelatedLabel",
+		fallbackLabel: "Hide Shorts in related videos & subscriptions",
 	},
 ];
 

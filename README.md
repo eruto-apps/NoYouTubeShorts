@@ -12,7 +12,7 @@ YouTube から Shorts への導線を隠し、`/shorts/` の URL を開いたと
 - 検索結果の Shorts を隠す
 - 関連動画と登録チャンネルの Shorts を隠す
 
-PC 版（`https://www.youtube.com/*`）およびモバイル版（`https://m.youtube.com/*`）で動作します。
+PC 版（`https://www.youtube.com/*`）およびモバイル版（`https://m.youtube.com/*`）で動作します。UI は 7 言語（日本語・英語・簡体字中国語・繁体字中国語・スペイン語・韓国語・ブラジルポルトガル語）に対応しています。
 
 ## 権限とプライバシー
 

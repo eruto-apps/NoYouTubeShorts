@@ -1,0 +1,35 @@
+{
+	"extDescription": {
+		"message": "Oculta los accesos a YouTube Shorts y redirige las URL /shorts/ a la página normal de YouTube."
+	},
+	"settingsAriaLabel": {
+		"message": "Configuración"
+	},
+	"settingRedirectLabel": {
+		"message": "Redirigir Shorts al YouTube normal"
+	},
+	"settingRedirectNote": {
+		"message": "Redirige cuando la URL comienza con /shorts/"
+	},
+	"settingHideSidebarLabel": {
+		"message": "Ocultar Shorts en el menú de navegación"
+	},
+	"settingHideHomeLabel": {
+		"message": "Ocultar la sección de Shorts en Inicio"
+	},
+	"settingHideSearchLabel": {
+		"message": "Ocultar Shorts en los resultados de búsqueda"
+	},
+	"settingHideRelatedLabel": {
+		"message": "Ocultar Shorts en videos relacionados y suscripciones"
+	},
+	"statusEnabled": {
+		"message": "Activado"
+	},
+	"statusDisabled": {
+		"message": "Desactivado"
+	},
+	"statusSaveError": {
+		"message": "Error al guardar"
+	}
+}

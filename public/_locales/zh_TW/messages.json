@@ -1,0 +1,35 @@
+{
+	"extDescription": {
+		"message": "隱藏 YouTube 中的 Shorts 入口，並在開啟 /shorts/ 網址時自動返回一般 YouTube 頁面。"
+	},
+	"settingsAriaLabel": {
+		"message": "設定"
+	},
+	"settingRedirectLabel": {
+		"message": "開啟 Shorts 時返回一般 YouTube"
+	},
+	"settingRedirectNote": {
+		"message": "當網址以 /shorts/ 開頭時自動重新導向"
+	},
+	"settingHideSidebarLabel": {
+		"message": "隱藏導覽列中的 Shorts"
+	},
+	"settingHideHomeLabel": {
+		"message": "隱藏首頁的 Shorts 區塊"
+	},
+	"settingHideSearchLabel": {
+		"message": "隱藏搜尋結果中的 Shorts"
+	},
+	"settingHideRelatedLabel": {
+		"message": "隱藏相關影片與訂閱內容中的 Shorts"
+	},
+	"statusEnabled": {
+		"message": "已開啟"
+	},
+	"statusDisabled": {
+		"message": "已關閉"
+	},
+	"statusSaveError": {
+		"message": "儲存失敗"
+	}
+}

@@ -1,0 +1,35 @@
+{
+	"extDescription": {
+		"message": "Hide YouTube Shorts entry points and redirect /shorts/ URLs back to normal YouTube."
+	},
+	"settingsAriaLabel": {
+		"message": "Settings"
+	},
+	"settingRedirectLabel": {
+		"message": "Redirect Shorts back to normal YouTube"
+	},
+	"settingRedirectNote": {
+		"message": "Redirects when the URL starts with /shorts/"
+	},
+	"settingHideSidebarLabel": {
+		"message": "Hide Shorts in the navigation menu"
+	},
+	"settingHideHomeLabel": {
+		"message": "Hide Shorts shelf on the home feed"
+	},
+	"settingHideSearchLabel": {
+		"message": "Hide Shorts in search results"
+	},
+	"settingHideRelatedLabel": {
+		"message": "Hide Shorts in related videos & subscriptions"
+	},
+	"statusEnabled": {
+		"message": "Turned on"
+	},
+	"statusDisabled": {
+		"message": "Turned off"
+	},
+	"statusSaveError": {
+		"message": "Failed to save"
+	}
+}

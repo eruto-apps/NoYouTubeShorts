@@ -1,0 +1,35 @@
+{
+	"extDescription": {
+		"message": "YouTube の Shorts への導線を隠し、Shorts を開いたら通常の YouTube へ戻す"
+	},
+	"settingsAriaLabel": {
+		"message": "設定"
+	},
+	"settingRedirectLabel": {
+		"message": "Shorts を開いたら通常の YouTube へ戻す"
+	},
+	"settingRedirectNote": {
+		"message": "URL が /shorts/ のときにリダイレクトする"
+	},
+	"settingHideSidebarLabel": {
+		"message": "左メニューの Shorts を隠す"
+	},
+	"settingHideHomeLabel": {
+		"message": "ホームの Shorts 棚を隠す"
+	},
+	"settingHideSearchLabel": {
+		"message": "検索結果の Shorts を隠す"
+	},
+	"settingHideRelatedLabel": {
+		"message": "関連動画と登録チャンネルの Shorts を隠す"
+	},
+	"statusEnabled": {
+		"message": "オンにしました"
+	},
+	"statusDisabled": {
+		"message": "オフにしました"
+	},
+	"statusSaveError": {
+		"message": "保存できませんでした"
+	}
+}

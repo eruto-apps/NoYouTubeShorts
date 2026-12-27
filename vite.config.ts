@@ -5,8 +5,8 @@ const manifest = defineManifest<string>({
 	manifest_version: 3,
 	name: "NoYouTubeShorts",
 	version: "0.1.0",
-	description:
-		"YouTube の Shorts への導線を隠し、Shorts を開いたら通常の YouTube へ戻す",
+	default_locale: "en",
+	description: "__MSG_extDescription__",
 	// Only `storage`, for the per-feature switches. The redirect used to need
 	// `tabs` so a service worker could read the active tab's URL, but that also
 	// missed every in-site navigation (YouTube is a single-page app) and showed

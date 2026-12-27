@@ -1,0 +1,35 @@
+{
+	"extDescription": {
+		"message": "隐藏 YouTube 中的 Shorts 入口，并在打开 /shorts/ 链接时自动返回普通 YouTube 页面。"
+	},
+	"settingsAriaLabel": {
+		"message": "设置"
+	},
+	"settingRedirectLabel": {
+		"message": "打开 Shorts 时返回普通 YouTube"
+	},
+	"settingRedirectNote": {
+		"message": "当网址以 /shorts/ 开头时自动跳转"
+	},
+	"settingHideSidebarLabel": {
+		"message": "隐藏导航栏中的 Shorts"
+	},
+	"settingHideHomeLabel": {
+		"message": "隐藏首页的 Shorts 栏目"
+	},
+	"settingHideSearchLabel": {
+		"message": "隐藏搜索结果中的 Shorts"
+	},
+	"settingHideRelatedLabel": {
+		"message": "隐藏相关视频和订阅内容中的 Shorts"
+	},
+	"statusEnabled": {
+		"message": "已开启"
+	},
+	"statusDisabled": {
+		"message": "已关闭"
+	},
+	"statusSaveError": {
+		"message": "保存失败"
+	}
+}

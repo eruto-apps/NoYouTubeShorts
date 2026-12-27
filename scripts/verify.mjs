@@ -147,9 +147,51 @@ try {
 		JSON.stringify(manifest.content_scripts?.[0]?.matches),
 	);
 	check(
-		"name / description がストア文字数上限内",
-		manifest.name.length <= 75 && manifest.description.length <= 132,
-		`name=${manifest.name.length}, description=${manifest.description.length}`,
+		"name / default_locale / description が正しい",
+		manifest.name.length <= 75 &&
+			manifest.default_locale === "en" &&
+			manifest.description === "__MSG_extDescription__",
+		`name=${manifest.name.length}, default_locale=${manifest.default_locale}, description=${manifest.description}`,
+	);
+	const expectedLocales = ["en", "ja", "zh_CN", "zh_TW", "es", "ko", "pt_BR"];
+	const requiredKeys = [
+		"extDescription",
+		"settingsAriaLabel",
+		"settingRedirectLabel",
+		"settingRedirectNote",
+		"settingHideSidebarLabel",
+		"settingHideHomeLabel",
+		"settingHideSearchLabel",
+		"settingHideRelatedLabel",
+		"statusEnabled",
+		"statusDisabled",
+		"statusSaveError",
+	];
+	let allLocalesOk = true;
+	const localeDetails = [];
+	for (const loc of expectedLocales) {
+		const p = join(loadDir, "_locales", loc, "messages.json");
+		if (!existsSync(p)) {
+			allLocalesOk = false;
+			localeDetails.push(`${loc}:missing`);
+			continue;
+		}
+		const data = JSON.parse(readFileSync(p, "utf8"));
+		const missing = requiredKeys.filter((k) => !data[k]?.message?.trim());
+		const descLen = data.extDescription?.message?.length ?? 0;
+		if (missing.length > 0 || descLen === 0 || descLen > 132) {
+			allLocalesOk = false;
+			localeDetails.push(
+				`${loc}:bad(missing=${missing.length},len=${descLen})`,
+			);
+		} else {
+			localeDetails.push(`${loc}:${descLen}`);
+		}
+	}
+	check(
+		`全 ${expectedLocales.length} 言語の _locales/*/messages.json が有効`,
+		allLocalesOk,
+		localeDetails.join(", "),
 	);
 	check(
 		"パッケージ内にソースマップや隠しファイルが混入していない",

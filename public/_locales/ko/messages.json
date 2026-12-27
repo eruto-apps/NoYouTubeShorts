@@ -1,0 +1,35 @@
+{
+	"extDescription": {
+		"message": "YouTube에서 Shorts 진입 경로를 숨기고 /shorts/ URL을 열면 일반 YouTube로 되돌립니다."
+	},
+	"settingsAriaLabel": {
+		"message": "설정"
+	},
+	"settingRedirectLabel": {
+		"message": "Shorts를 열면 일반 YouTube로 이동"
+	},
+	"settingRedirectNote": {
+		"message": "URL이 /shorts/로 시작할 때 리디렉션합니다"
+	},
+	"settingHideSidebarLabel": {
+		"message": "탐색 메뉴의 Shorts 숨기기"
+	},
+	"settingHideHomeLabel": {
+		"message": "홈 피드의 Shorts 선반 숨기기"
+	},
+	"settingHideSearchLabel": {
+		"message": "검색 결과의 Shorts 숨기기"
+	},
+	"settingHideRelatedLabel": {
+		"message": "관련 동영상 및 구독 피드의 Shorts 숨기기"
+	},
+	"statusEnabled": {
+		"message": "켜짐"
+	},
+	"statusDisabled": {
+		"message": "꺼짐"
+	},
+	"statusSaveError": {
+		"message": "저장하지 못했습니다"
+	}
+}
