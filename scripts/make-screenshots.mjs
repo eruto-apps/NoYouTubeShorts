@@ -1,33 +1,37 @@
 /**
- * Produce Chrome Web Store screenshots (1280x800) into assets/store/.
+ * Produce Chrome Web Store screenshots (1280x800, 24-bit PNG, no alpha) and
+ * the small promotional tile (440x280) into assets/store/.
  *
- *   node scripts/make-screenshots.mjs
+ *   npm run build && node scripts/make-screenshots.mjs
  *
- * Run `npm run build` first — this shoots the built popup, not the source, so
- * what the listing shows is what the extension actually renders.
- *
- * ⚠ The YouTube shots contain real thumbnails and channel names. Look at them
- * before uploading; swap the search term if anything in frame is unwanted.
+ * Captures the actual built extension popup and live YouTube search pages
+ * (with and without the extension loaded) on a flat light presentation canvas.
  */
 import { execSync } from "node:child_process";
+import {
+	createReadStream,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	statSync,
+} from "node:fs";
 import { createServer } from "node:http";
-import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
-import { dirname, extname, join } from "node:path";
 import { createRequire } from "node:module";
+import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const DIST = join(root, "dist");
 const OUT = join(root, "assets", "store");
-const SEARCH = "https://www.youtube.com/results?search_query=lofi";
+const SEARCH = `https://www.youtube.com/results?search_query=${encodeURIComponent("ハンドドリップ コーヒー")}`;
 
 const W = 1280;
 const H = 800;
+const FONT = `"Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Segoe UI", sans-serif`;
 
-const globalRoot = execSync("npm root -g").toString().trim();
-// Playwright ships CommonJS, and ESM cannot import a directory, so pull it
-// in through createRequire rather than a dynamic import.
+const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
+const globalRoot = execSync(`${npmBin} root -g`).toString().trim();
 const { chromium } = createRequire(import.meta.url)(
 	join(globalRoot, "playwright"),
 );
@@ -65,85 +69,276 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const port = server.address().port;
 
-const browser = await chromium.launch();
-
-// --- 1. The popup, centred on a plain canvas ------------------------------
-{
-	const page = await browser.newPage({ viewport: { width: W, height: H } });
-	// The popup talks to chrome.storage; outside an extension there is none, so
-	// stand in for it with the defaults the extension itself would fall back to.
-	await page.addInitScript(() => {
-		const state = {};
-		window.chrome = {
-			storage: {
-				sync: {
-					get: async (keys) => {
-						const out = {};
-						for (const k of Array.isArray(keys)
-							? keys
-							: Object.keys(keys ?? {})) {
-							out[k] = state[k] ?? true;
-						}
-						return out;
-					},
-					set: async (items) => Object.assign(state, items),
-				},
-				onChanged: { addListener: () => {} },
-			},
-		};
-	});
-	await page.goto(`http://localhost:${port}/index.html`);
-	await page.waitForTimeout(700);
-	const popup = await page.locator("#app").screenshot();
-	const dataUrl = `data:image/png;base64,${popup.toString("base64")}`;
-
-	const canvas = await browser.newPage({ viewport: { width: W, height: H } });
-	await canvas.setContent(`<!doctype html><meta charset="utf-8">
-		<style>
-			html,body{margin:0;height:100%;font-family:system-ui,"Noto Sans JP",sans-serif}
-			body{display:flex;flex-direction:column;align-items:center;justify-content:center;
-			     gap:28px;background:linear-gradient(160deg,#1b1b1b,#3a1010)}
-			h1{margin:0;color:#fff;font-size:34px;letter-spacing:.02em}
-			p{margin:0;color:#d8d8d8;font-size:17px}
-			img{border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-		</style>
-		<h1>項目ごとにオンオフ</h1>
-		<p>隠す場所も、リダイレクトも、必要なものだけ選べます</p>
-		<img src="${dataUrl}">`);
-	await canvas.waitForTimeout(400);
-	await canvas.screenshot({ path: join(OUT, "01-popup.png") });
-	console.log("  01-popup.png");
-	await page.close();
-	await canvas.close();
-}
-
-// --- 2 & 3. YouTube with and without the extension ------------------------
-for (const [name, load] of [
-	["02-youtube-with-extension.png", true],
-	["03-youtube-without-extension.png", false],
-]) {
+// 1. Capture live YouTube search (with and without the built extension)
+async function captureLiveYouTube(withExt) {
 	const ctx = await chromium.launchPersistentContext("", {
 		headless: false,
-		args: load
+		args: withExt
 			? [
 					`--disable-extensions-except=${DIST}`,
 					`--load-extension=${DIST}`,
 				]
 			: [],
-		viewport: { width: W, height: H },
+		viewport: { width: 1380, height: 840 },
 		locale: "ja-JP",
 	});
 	const page = ctx.pages()[0] ?? (await ctx.newPage());
 	await page
-		.goto(SEARCH, { waitUntil: "commit", timeout: 30000 })
+		.goto(SEARCH, { waitUntil: "domcontentloaded", timeout: 30000 })
 		.catch(() => {});
-	await page.waitForTimeout(9000);
-	await page.click("#guide-button button", { timeout: 5000 }).catch(() => {});
-	await page.waitForTimeout(3000);
-	await page.screenshot({ path: join(OUT, name) });
-	console.log(`  ${name}`);
+	await page.waitForTimeout(7500);
+	const buf = await page.screenshot();
 	await ctx.close().catch(() => {});
+	return `data:image/png;base64,${buf.toString("base64")}`;
 }
+
+const offUrl = await captureLiveYouTube(false);
+const onUrl = await captureLiveYouTube(true);
+
+const browser = await chromium.launch();
+
+// 2. Capture the built popup (#app) at 2x DPI
+const popPage = await browser.newPage({
+	viewport: { width: W, height: H },
+	deviceScaleFactor: 2,
+});
+await popPage.addInitScript(() => {
+	const state = {};
+	window.chrome = {
+		storage: {
+			sync: {
+				get: async (keys) => {
+					const out = {};
+					for (const k of Array.isArray(keys)
+						? keys
+						: Object.keys(keys ?? {})) {
+						out[k] = state[k] ?? true;
+					}
+					return out;
+				},
+				set: async (items) => Object.assign(state, items),
+			},
+			onChanged: { addListener: () => {} },
+		},
+	};
+});
+await popPage.goto(`http://localhost:${port}/index.html`);
+await popPage.waitForTimeout(500);
+const popupUrl = `data:image/png;base64,${(await popPage.locator("#app").screenshot()).toString("base64")}`;
+await popPage.close();
+
+const icon32 = `data:image/png;base64,${readFileSync(join(root, "public", "icons", "icon-32.png")).toString("base64")}`;
+const icon128 = `data:image/png;base64,${readFileSync(join(root, "public", "icons", "icon-128.png")).toString("base64")}`;
+
+async function renderShot(filename, width, height, html) {
+	const page = await browser.newPage({
+		viewport: { width, height },
+		deviceScaleFactor: 1,
+	});
+	await page.setContent(html);
+	await page.waitForTimeout(250);
+	await page.screenshot({ path: join(OUT, filename) });
+	console.log(`  ${filename} (${width}x${height})`);
+	await page.close();
+}
+
+// --- 01. Before / After split comparison -----------------------------------
+await renderShot(
+	"01-before-after.png",
+	W,
+	H,
+	`<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+		* { box-sizing: border-box; }
+		body {
+			margin: 0; width: ${W}px; height: ${H}px; overflow: hidden;
+			font-family: ${FONT}; background: #f2f3f5; color: #181a1f;
+			padding: 48px 44px 42px; display: flex; flex-direction: column;
+		}
+		h1 { margin: 0 0 34px; text-align: center; font-size: 32px; font-weight: 700; letter-spacing: 0.01em; }
+		.cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+		.col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+		.label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #5c6370; padding-left: 2px; }
+		.label.after { color: #181a1f; }
+		.label img { width: 18px; height: 18px; display: block; }
+		.frame {
+			flex: 1; min-height: 0; background: #ffffff; border: 1px solid #d5d9e0; border-radius: 10px;
+			overflow: hidden; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07); display: flex; flex-direction: column;
+		}
+		.winbar {
+			height: 28px; flex: none; background: #f8f9fa; border-bottom: 1px solid #e6e8ec;
+			padding: 0 12px; display: flex; align-items: center; gap: 6px;
+		}
+		.wd { width: 8px; height: 8px; border-radius: 50%; background: #d4d7dd; }
+		.wurl { margin-left: 8px; font-size: 11px; color: #7b818c; font-family: ui-monospace, Consolas, monospace; }
+		.shot { flex: 1; min-height: 0; overflow: hidden; background: #fff; }
+		.shot img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; }
+	</style></head><body>
+		<h1>YouTube から Shorts を隠す</h1>
+		<div class="cols">
+			<div class="col">
+				<div class="label">拡張なし</div>
+				<div class="frame">
+					<div class="winbar"><span class="wd"></span><span class="wd"></span><span class="wd"></span><span class="wurl">youtube.com/results</span></div>
+					<div class="shot"><img src="${offUrl}"></div>
+				</div>
+			</div>
+			<div class="col">
+				<div class="label after"><img src="${icon32}"> NoYouTubeShorts 有効</div>
+				<div class="frame">
+					<div class="winbar"><span class="wd"></span><span class="wd"></span><span class="wd"></span><span class="wurl">youtube.com/results</span></div>
+					<div class="shot"><img src="${onUrl}"></div>
+				</div>
+			</div>
+		</div>
+	</body></html>`,
+);
+
+// --- 02. Real popup opened from the Chrome toolbar -------------------------
+await renderShot(
+	"02-popup.png",
+	W,
+	H,
+	`<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+		* { box-sizing: border-box; }
+		body {
+			margin: 0; width: ${W}px; height: ${H}px; overflow: hidden;
+			font-family: ${FONT}; background: #f2f3f5; color: #181a1f;
+			padding: 46px 76px 0; display: flex; flex-direction: column; align-items: center;
+		}
+		h1 { margin: 0 0 32px; font-size: 32px; font-weight: 700; letter-spacing: 0.01em; }
+		.browser {
+			width: 1080px; flex: 1; background: #ffffff;
+			border: 1px solid #d5d9e0; border-bottom: none; border-radius: 12px 12px 0 0;
+			box-shadow: 0 14px 40px rgba(15, 23, 42, 0.09); overflow: hidden;
+			display: flex; flex-direction: column; position: relative;
+		}
+		.chrome-top {
+			height: 46px; flex: none; background: #f1f3f4; border-bottom: 1px solid #dadce0;
+			padding: 0 16px; display: flex; align-items: center; gap: 12px;
+		}
+		.dots { display: flex; gap: 7px; }
+		.dots span { width: 10px; height: 10px; border-radius: 50%; background: #cfd3d9; }
+		.omnibox {
+			flex: 1; height: 30px; background: #ffffff; border: 1px solid #dfe1e5; border-radius: 999px;
+			padding: 0 14px; display: flex; align-items: center;
+			font-size: 12.5px; color: #5f6368; font-family: ui-monospace, Consolas, monospace;
+		}
+		.toolbar-icons { display: flex; align-items: center; gap: 8px; }
+		.t-dummy { width: 22px; height: 22px; border-radius: 50%; background: #dadce0; }
+		.t-ext { width: 30px; height: 30px; border-radius: 7px; background: #dfe3e8; display: flex; align-items: center; justify-content: center; }
+		.t-ext img { width: 20px; height: 20px; display: block; }
+		.viewport { flex: 1; position: relative; overflow: hidden; background: #ffffff; }
+		.viewport .bg-yt { width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0.42; display: block; }
+		.popup-float {
+			position: absolute; top: 10px; right: 44px;
+			background: #ffffff; border: 1px solid #d5d9e0; border-radius: 10px;
+			box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); overflow: hidden;
+		}
+		.popup-float img { width: 380px; height: auto; display: block; }
+	</style></head><body>
+		<h1>場所ごとにオン・オフ</h1>
+		<div class="browser">
+			<div class="chrome-top">
+				<div class="dots"><span></span><span></span><span></span></div>
+				<div class="omnibox">https://www.youtube.com/results?search_query=ハンドドリップ+コーヒー</div>
+				<div class="toolbar-icons">
+					<div class="t-ext"><img src="${icon32}"></div>
+					<div class="t-dummy"></div>
+				</div>
+			</div>
+			<div class="viewport">
+				<img class="bg-yt" src="${onUrl}">
+				<div class="popup-float"><img src="${popupUrl}"></div>
+			</div>
+		</div>
+	</body></html>`,
+);
+
+// --- 03. Redirect & minimal permission facts -------------------------------
+await renderShot(
+	"03-redirect-privacy.png",
+	W,
+	H,
+	`<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+		* { box-sizing: border-box; }
+		body {
+			margin: 0; width: ${W}px; height: ${H}px; overflow: hidden;
+			font-family: ${FONT}; background: #f2f3f5; color: #181a1f;
+			padding: 64px 120px 56px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+		}
+		h1 { margin: 0; font-size: 32px; font-weight: 700; text-align: center; letter-spacing: 0.01em; }
+		.diagram {
+			width: 840px; background: #ffffff; border: 1px solid #d5d9e0; border-radius: 12px;
+			padding: 44px 52px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+			display: flex; flex-direction: column; gap: 20px;
+		}
+		.bar-row { display: flex; align-items: center; gap: 16px; }
+		.bar-lbl { width: 92px; flex: none; font-size: 13px; font-weight: 600; color: #5c6370; }
+		.addr {
+			flex: 1; height: 48px; background: #f6f7f9; border: 1px solid #d9dde4; border-radius: 999px;
+			padding: 0 22px; display: flex; align-items: center;
+			font-family: ui-monospace, Consolas, monospace; font-size: 16px; color: #3c424d;
+		}
+		.addr .hi { color: #c81010; font-weight: 700; }
+		.addr.dest { background: #ffffff; border-color: #aeb6c2; color: #181a1f; font-weight: 600; }
+		.arrow-row { padding-left: 108px; font-size: 14px; color: #6b7280; display: flex; align-items: center; gap: 10px; }
+		.diagram-note { margin: 6px 0 0 108px; font-size: 14px; color: #5c6370; line-height: 1.65; }
+		.specs { width: 840px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #d5d9e0; padding-top: 26px; gap: 32px; }
+		.spec h2 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #181a1f; }
+		.spec p { margin: 0; font-size: 13.5px; color: #5c6370; line-height: 1.6; }
+	</style></head><body>
+		<h1>Shorts の URL を開いたら通常ページへ戻す</h1>
+		<div class="diagram">
+			<div class="bar-row">
+				<div class="bar-lbl">開いた URL</div>
+				<div class="addr">https://www.youtube.com<span class="hi">/shorts/xxxxx</span></div>
+			</div>
+			<div class="arrow-row">↓ 自動リダイレクト（履歴を残さず置換）</div>
+			<div class="bar-row">
+				<div class="bar-lbl">移動先</div>
+				<div class="addr dest">https://www.youtube.com/</div>
+			</div>
+			<p class="diagram-note">外部リンクから開いた場合も、YouTube 内の遷移でも動作します。<br>この動作は設定ポップアップからオフにできます。</p>
+		</div>
+		<div class="specs">
+			<div class="spec">
+				<h2>権限は storage のみ</h2>
+				<p>設定の保存にだけ使います。<br>閲覧履歴は読み取りません。</p>
+			</div>
+			<div class="spec">
+				<h2>データ収集なし</h2>
+				<p>外部送信やアクセス解析、<br>広告は入っていません。</p>
+			</div>
+			<div class="spec">
+				<h2>YouTube 限定で動作</h2>
+				<p>PC 版（www）とモバイル版<br>（m.youtube.com）のみ対象です。</p>
+			</div>
+		</div>
+	</body></html>`,
+);
+
+// --- Small promotional tile (440x280) --------------------------------------
+await renderShot(
+	"promo-small-440x280.png",
+	440,
+	280,
+	`<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+		* { box-sizing: border-box; }
+		body {
+			margin: 0; width: 440px; height: 280px; overflow: hidden;
+			font-family: ${FONT}; background: #f4f5f7; color: #181a1f;
+			display: flex; flex-direction: column; align-items: center; justify-content: center;
+			text-align: center; gap: 10px; padding: 24px;
+		}
+		img { width: 84px; height: 84px; display: block; }
+		h1 { margin: 2px 0 0; font-size: 24px; font-weight: 700; }
+		p { margin: 0; font-size: 13.5px; color: #5c6370; }
+	</style></head><body>
+		<img src="${icon128}">
+		<h1>NoYouTubeShorts</h1>
+		<p>YouTube の Shorts を非表示にする</p>
+	</body></html>`,
+);
 
 await browser.close();
 server.close();

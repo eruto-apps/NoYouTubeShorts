@@ -42,32 +42,51 @@ const RULES: Record<keyof Settings, string> = {
 	hideSidebarLink: `
 		ytd-guide-entry-renderer:has(a[href^="/shorts"]),
 		ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+		ytm-pivot-bar-item-renderer:has(.pivot-shorts),
 		[${SHORTS_ENTRY_ATTR}] { display: none !important; }
 	`,
 
 	hideHomeShelf: `
 		ytd-browse[page-subtype="home"] ytd-rich-shelf-renderer[is-shorts],
 		ytd-browse[page-subtype="home"] ytd-reel-shelf-renderer,
-		ytd-browse[page-subtype="home"] grid-shelf-view-model,
+		ytd-browse[page-subtype="home"] grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
 		ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
-		ytd-browse[page-subtype="home"] ytm-shorts-lockup-view-model { display: none !important; }
+		ytd-browse[page-subtype="home"] yt-lockup-view-model:has(a[href^="/shorts/"]),
+		ytd-browse[page-subtype="home"] ytm-shorts-lockup-view-model,
+		ytm-browse ytm-reel-shelf-renderer,
+		ytm-browse grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
+		ytm-browse ytm-rich-item-renderer:has(a[href^="/shorts/"]),
+		ytm-browse ytm-shorts-lockup-view-model { display: none !important; }
 	`,
 
 	hideSearchResults: `
 		ytd-search ytd-reel-shelf-renderer,
-		ytd-search grid-shelf-view-model,
+		ytd-search grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
 		ytd-search ytd-video-renderer:has(a[href^="/shorts/"]),
-		ytd-search ytm-shorts-lockup-view-model { display: none !important; }
+		ytd-search yt-lockup-view-model:has(a[href^="/shorts/"]),
+		ytd-search ytm-shorts-lockup-view-model,
+		ytm-search ytm-reel-shelf-renderer,
+		ytm-search grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
+		ytm-search ytm-video-with-context-renderer:has(a[href^="/shorts/"]),
+		ytm-search ytm-shorts-lockup-view-model { display: none !important; }
 	`,
 
 	hideRelatedAndSubscriptions: `
 		ytd-watch-next-secondary-results-renderer ytd-reel-shelf-renderer,
+		ytd-watch-next-secondary-results-renderer grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
 		ytd-watch-next-secondary-results-renderer ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+		ytd-watch-next-secondary-results-renderer yt-lockup-view-model:has(a[href^="/shorts/"]),
 		ytd-browse[page-subtype="subscriptions"] ytd-rich-shelf-renderer[is-shorts],
 		ytd-browse[page-subtype="subscriptions"] ytd-reel-shelf-renderer,
+		ytd-browse[page-subtype="subscriptions"] grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
 		ytd-browse[page-subtype="subscriptions"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+		ytd-browse[page-subtype="subscriptions"] yt-lockup-view-model:has(a[href^="/shorts/"]),
 		ytd-watch-next-secondary-results-renderer ytm-shorts-lockup-view-model,
-		ytd-browse[page-subtype="subscriptions"] ytm-shorts-lockup-view-model { display: none !important; }
+		ytd-browse[page-subtype="subscriptions"] ytm-shorts-lockup-view-model,
+		ytm-watch ytm-reel-shelf-renderer,
+		ytm-watch grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
+		ytm-watch ytm-video-with-context-renderer:has(a[href^="/shorts/"]),
+		ytm-watch ytm-shorts-lockup-view-model { display: none !important; }
 	`,
 };
 
@@ -101,7 +120,9 @@ function applySettings(settings: Settings): void {
 	style.textContent = buildCss(settings);
 }
 
-const REDIRECT_URL = "https://www.youtube.com/";
+function getRedirectUrl(): string {
+	return `${window.location.origin}/`;
+}
 
 /** True for a Shorts watch path. `/shortstories` must not match. */
 function isShortsPath(pathname: string): boolean {
@@ -125,7 +146,7 @@ function redirectIfShorts(settings: Settings): void {
 	redirecting = true;
 	// `replace`, not `assign`: the Short must not sit in the back history, or
 	// pressing Back walks straight into it again.
-	window.location.replace(REDIRECT_URL);
+	window.location.replace(getRedirectUrl());
 }
 
 let current: Settings | undefined;
@@ -155,7 +176,7 @@ chrome.storage.onChanged.addListener((_changes, area) => {
  */
 function tagShortsGuideEntries(): void {
 	const entries = document.querySelectorAll(
-		`ytd-guide-entry-renderer:not([${SCANNED_ATTR}]), ytd-mini-guide-entry-renderer:not([${SCANNED_ATTR}])`,
+		`ytd-guide-entry-renderer:not([${SCANNED_ATTR}]), ytd-mini-guide-entry-renderer:not([${SCANNED_ATTR}]), ytm-pivot-bar-item-renderer:not([${SCANNED_ATTR}])`,
 	);
 	for (const entry of entries) {
 		const d = entry.querySelector("svg path")?.getAttribute("d");

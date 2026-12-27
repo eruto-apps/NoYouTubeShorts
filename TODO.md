@@ -2,46 +2,36 @@
 
 ## Chrome ウェブストアへの公開
 
-いつか出す。現時点では未着手で、出す前に揃えるものがある。
-
 ### 用意できているもの
 
-- [x] **アイコン** — `assets/icon.svg` が元図。`node scripts/make-icons.mjs` で
-      16/32/48/128 の PNG を `public/icons/` へ書き出す。manifest 反映済み
-      - ⚠ YouTube の Shorts ロゴは使っていない（商標。掲載を弾かれる要因になる）。
-        縦長の動画に取り消し線、という一般的な形で描いてある
-- [x] **スクリーンショット** — `node scripts/make-screenshots.mjs` で
-      `assets/store/` に 1280×800 を3枚。設定画面と、拡張あり/なしの比較
-- [x] **説明文・カテゴリ・単一用途・権限の正当化・データ申告**
-      — すべて `assets/store/LISTING.md` に、貼れる形で置いてある
+- [x] **アイコン** — `assets/icon.svg` を元図に、`node scripts/make-icons.mjs` で
+      16/32/48（全面）と 128（推奨 96×96＋16px 透過余白）を `public/icons/` へ書き出し済み
+      - YouTube Shorts の公式ロゴは使わず、縦長動画カード＋再生マーク＋斜線の独自図形を使用
+- [x] **スクリーンショット・プロモタイル** — `node scripts/make-screenshots.mjs` で
+      `assets/store/` に 1280×800（3 枚）と 440×280（1 枚）を書き出し済み（すべて 24-bit PNG・アルファなし）
+- [x] **説明文・カテゴリ・単一用途・権限の正当化・プライバシーポリシー**
+      — `assets/store/LISTING.md` と `PRIVACY.md` を用意済み
+- [x] **モバイル版（`m.youtube.com`）対応と自動検証・ZIP 生成**
+      — `npm run build && npm run zip && npm run verify` で提出用 ZIP 展開テストを含む 26 項目通過済み
 
-### まだ要るもの（人の手が要る）
+### 残っている作業（ダッシュボードでの手作業）
 
-- [ ] **開発者登録** — 初回のみ登録料。ダッシュボードでの手作業
-- [ ] **スクリーンショットの目視** — ⚠ 実ページを撮っているので、実在の
-      サムネイルとチャンネル名が写る。都合が悪いものが入っていないか見てから上げる
-- [ ] **アイコンの見た目の確認** — 16px でも「縦長動画に取り消し線」と読めるか
+- [ ] **デベロッパー登録** — 初回のみ $5 USD、2 段階認証、Non-Trader 宣言、連絡先メール認証
+- [ ] **GitHub へ最新コミットをプッシュ** — `PRIVACY.md` の URL が公開状態で開けるようにする
+- [ ] **ストアへ申請提出** — `release/NoYouTubeShorts-0.1.0.zip`、`public/icons/icon-128.png`、`assets/store/*.png`、`assets/store/LISTING.md` の各項目を入力して審査提出
 
-### 出す前に確認したいこと
+### 公開後に意識しておくこと
 
-- [ ] **ログイン状態での動作確認** — ホームの Shorts 棚と再生ページの関連動画。
-      検索ページとサイドバーは実測で確認済みだが、この2つは**ログアウトでは
-      Shorts 自体が出ないため未検証**。選択子は構造からの推定にとどまる
-
-### 出した後に効いてくること
-
-⚠ 隠す機能は YouTube の内部の要素名（`ytd-reel-shelf-renderer`・
-`ytm-shorts-lockup-view-model` 等）に依存する。YouTube はこれを変えるので、
-**壊れたら直す前提**で持つこと。手元読み込みなら即直せるが、公開していると
-審査待ちが挟まる。
+隠す機能は YouTube の内部要素名（`ytd-reel-shelf-renderer`・`grid-shelf-view-model`・`yt-lockup-view-model`・`ytm-shorts-lockup-view-model` 等）に依存します。YouTube 側の変更で効かなくなったら、以下の手順で測ってから修正します。
 
 ## 動作確認の再現方法
 
-YouTube の作りが変わって効かなくなったら、推測で選択子をいじる前に測る。
-Playwright（グローバル導入済み）で実ページを開き、
+```bash
+npm run build
+npm run zip
+npm run verify
+```
 
-1. `a[href^="/shorts/"]` の**祖先要素**を辿って、隠すべきコンテナ名を出す
-2. その CSS を注入した前後で、**見えている Shorts の数**を数える
-   （`offsetParent !== null` で判定する。画像を見て判断しない）
+`scripts/verify.mjs` が提出用 ZIP を解凍して Chromium へ読み込み、PC 検索・左メニュー開閉・再生ページ・ポップアップのリアルタイム切替・SPA 遷移および直リンクのリダイレクト・モバイル `m.youtube.com` をまとめて検証します。
 
-初版はこの方法で `ytm-shorts-lockup-view-model` の存在に気づいた。
+ログイン状態のホーム棚や登録チャンネルで消し残しが出た場合は、`a[href^="/shorts/"]` の祖先要素を辿ってコンテナ名を確認し、`offsetParent !== null` の件数が 0 になることを確かめます。

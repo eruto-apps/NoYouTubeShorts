@@ -1,0 +1,31 @@
+name: Shorts が再表示された（仕様変更の報告）
+description: YouTube の画面変更などで Shorts が隠れなくなった場所を報告します
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 発生した環境
+      options:
+        - PC 版 YouTube（www.youtube.com）
+        - モバイル版 YouTube（m.youtube.com）
+    validations:
+      required: true
+  - type: checkboxes
+    id: surfaces
+    attributes:
+      label: Shorts が表示された場所
+      options:
+        - label: 左メニュー / モバイル下部タブ
+        - label: ホームの Shorts 棚
+        - label: 検索結果
+        - label: 動画再生ページの関連動画
+        - label: 登録チャンネル
+        - label: /shorts/ URL がリダイレクトされない
+  - type: textarea
+    id: details
+    attributes:
+      label: 補足（任意）
+      description: ログイン状態や再現手順、気づいたことがあればご記入ください。
+    validations:
+      required: false

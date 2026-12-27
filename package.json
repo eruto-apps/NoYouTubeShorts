@@ -1,7 +1,7 @@
 {
 	"name": "noyoutubeshorts",
 	"private": true,
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
@@ -10,7 +10,9 @@
 		"lint:code": "biome lint ./",
 		"lint:style": "biome format ./",
 		"fix:style": "biome format --write ./",
-		"fix:code": "biome lint --apply ./"
+		"fix:code": "biome lint --apply ./",
+		"verify": "node scripts/verify.mjs",
+		"zip": "node scripts/make-zip.mjs"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",

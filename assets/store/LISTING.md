@@ -1,9 +1,9 @@
 # Chrome ウェブストア 掲載文
 
-ダッシュボードの入力欄にそのまま貼れる形で置いてある。
-⚠ 文字数の上限はストア側の仕様。編集したら数え直すこと。
+ダッシュボードの入力欄にそのまま貼れる形で置いてあります。
+編集したときは文字数上限（アイテム名 75 文字、概要 132 文字、詳細 16,000 文字）を超えないか確認してください。
 
-## アイテム名（上限 45 文字）
+## アイテム名（上限 75 文字）
 
 ```
 NoYouTubeShorts
@@ -24,11 +24,11 @@ Hides Shorts from YouTube and sends Shorts URLs back to the normal site. Every p
 ## 詳細な説明（上限 16,000 文字）
 
 ```
-YouTube から Shorts を見えなくする拡張機能です。
+YouTube から Shorts を見えなくする非公式の拡張機能です。
 
 ■ できること
 
-・左メニューの「ショート」を隠す
+・左メニュー（モバイル版では下部タブ）の「ショート」を隠す
 ・ホームの Shorts 棚を隠す
 ・検索結果の Shorts を隠す
 ・関連動画と登録チャンネルの Shorts を隠す
@@ -36,80 +36,92 @@ YouTube から Shorts を見えなくする拡張機能です。
 
 5 つとも独立してオンオフできます。ツールバーのアイコンから切り替えると、
 開いている YouTube のタブにすぐ反映されます。再読み込みは要りません。
+PC 版（www.youtube.com）とモバイル版（m.youtube.com）に対応しています。
 
 ■ 求める権限は「storage」だけです
 
-設定値の保存にしか使いません。閲覧履歴を読む権限は求めません。
-インストール時に「閲覧履歴の読み取り」という警告は出ません。
+設定値の保存にしか使いません。閲覧履歴を読む tabs 権限は求めないため、
+インストール時に「閲覧履歴の読み取り」の警告は出ません
+（動作対象である YouTube のページ読み込み権限のみ必要です）。
 
 ■ 集めるデータはありません
 
-設定はブラウザの中に保存されるだけで、どこにも送信しません。
-解析も広告も入っていません。
+設定値は Chrome の同期ストレージ（chrome.storage.sync）に保存されるだけで、
+開発者サーバーや第三者へ送信することはありません。
+解析ツールも広告も入っていません。
 
 ■ 仕組み
 
 YouTube のページに CSS を当てて、Shorts への導線を隠します。
-要素を削除するのではなく隠すので、ページの動作を壊しません。
-Shorts の URL を開いた場合は、通常の YouTube に戻します。
+要素を削除するのではなく隠すため、ページの動作を壊しません。
+Shorts の URL を開いた場合は、履歴を残さずに通常の YouTube へ戻します。
 YouTube 内でリンクを押した場合にも働きます。
 
 ■ 注意
 
-YouTube の作りが変わると、隠しきれなくなることがあります。
-気づいたら更新しますが、見つけたら教えてもらえると助かります。
+YouTube の画面構造が変わると、隠しきれなくなることがあります。
+見つけたら GitHub の Issues からお知らせいただけると助かります。
 ```
 
 英語版:
 
 ```
-Removes Shorts from YouTube.
+An unofficial extension that hides Shorts from YouTube.
 
 ■ What it does
 
-・Hides the Shorts entry in the left navigation
+・Hides the Shorts entry in the left navigation (and the mobile bottom tab)
 ・Hides the Shorts shelf on the home feed
 ・Hides Shorts in search results
 ・Hides Shorts in the watch-page sidebar and the subscriptions feed
 ・Sends Shorts URLs back to the normal YouTube site
 
 All five are independent switches. Changing one from the toolbar popup applies
-to any open YouTube tab straight away — no reload needed.
+to any open YouTube tab right away with no reload needed. Works on both desktop
+(www.youtube.com) and mobile web (m.youtube.com).
 
-■ It asks for one permission: storage
+■ Minimal permissions
 
-Only to remember your switches. It does not ask to read your browsing history,
-so no such warning appears when you install it.
+It only requests the storage permission to remember your switches, plus site
+access limited to YouTube. It does not request browsing history (tabs).
 
-■ It collects nothing
+■ No data collection
 
-Settings stay in your browser and are never sent anywhere. No analytics, no ads.
+Your switches are stored only in Chrome's built-in storage (chrome.storage.sync)
+and are never sent to the developer or any third party. No analytics, no ads.
 
 ■ How it works
 
-It applies CSS to the YouTube page to hide the paths that lead to Shorts.
-Elements are hidden rather than deleted, so the page keeps working. Opening a
-Shorts URL sends you back to the normal site, including when the link is clicked
-from inside YouTube.
+It applies CSS on YouTube pages to hide Shorts entry points without removing DOM
+nodes. Opening a Shorts URL redirects back to the normal YouTube home page via
+history replacement, including in-site navigation.
 
 ■ Note
 
-When YouTube changes its markup, some entry points may reappear. Reports are
-welcome.
+When YouTube changes its markup, some entry points may reappear. Reports via
+GitHub Issues are welcome.
 ```
 
 ## カテゴリ
 
+第一候補（仕事効率化の文脈に合う・おすすめ）:
+
 ```
-ユーザー補助 / Accessibility
+生産性 > ワークフローと計画（Productivity > Workflow & Planning）
 ```
 
-生産性（Productivity）でも通る。⚠ 迷うなら「ユーザー補助」を選ぶ。
-「見たくないものを見ないようにする」用途はこちらの方が説明しやすい。
+代替候補:
+
+- `生産性 > ツール（Productivity > Tools）`（汎用的で堅実）
+- `Chrome をカスタマイズ > 機能と UI（Make Chrome Yours > Functionality & UI）`（UI 変更拡張の王道）
+
+## ウェブサイト / サポート / プライバシーポリシー URL
+
+- ウェブサイト: `https://github.com/eruto-apps/NoYouTubeShorts`
+- サポート URL: `https://github.com/eruto-apps/NoYouTubeShorts/issues`
+- プライバシーポリシー URL: `https://github.com/eruto-apps/NoYouTubeShorts/blob/main/PRIVACY.md`
 
 ## 単一用途の説明（Single purpose）
-
-ストアが必須で聞いてくる項目。1 つの目的しか持たないことを述べる。
 
 ```
 YouTube 上の Shorts への導線を隠し、Shorts の URL を通常の YouTube へ
@@ -127,7 +139,7 @@ normal site. The extension does nothing else.
 
 ```
 利用者が選んだ 5 つの切り替え（どこを隠すか、リダイレクトするか）を
-保存するためだけに使います。
+Chrome のストレージへ保存するためだけに使います。
 ```
 
 ```
@@ -143,37 +155,34 @@ Shorts への導線を隠す CSS を YouTube のページに適用し、Shorts �
 ```
 
 ```
-Needed to apply the hiding CSS on YouTube pages and to recognise Shorts URLs for
+Needed to apply the hiding CSS on YouTube pages and to recognize Shorts URLs for
 the redirect. The extension does not run on any other site.
 ```
 
 ## データ利用の申告（Privacy practices）
 
-すべて「収集しない」で申告する。
+すべて「収集しない」で申告します。
 
 - 個人を特定できる情報: 収集しない
 - 健康情報 / 財務情報 / 認証情報: 収集しない
 - 個人的な通信 / 位置情報: 収集しない
-- ウェブ閲覧履歴: **収集しない**（`tabs` 権限を持たないため技術的にも取得できない）
+- ウェブ閲覧履歴: **収集しない**（`tabs` 権限を持たず外部送信もしない）
 - ユーザーの操作履歴: 収集しない
 - ウェブサイトのコンテンツ: 収集しない
 
-以下の3点にチェックを入れる。
+以下の 3 点にチェックを入れます。
 
 - 販売しない
 - 第三者に提供しない
 - 承認された用途以外に使わない
 
-## スクリーンショット
+## アップロードする画像とパッケージ
 
-同じディレクトリの PNG をそのまま使える（1280×800）。
-
-| ファイル | 内容 |
-| - | - |
-| `01-popup.png` | 設定画面。5 つの切り替え |
-| `02-youtube-with-extension.png` | 拡張あり。Shorts が出ていない |
-| `03-youtube-without-extension.png` | 拡張なし。比較用 |
-
-⚠ **上げる前に中身を見ること。** YouTube の実ページを撮っているので、
-実在のサムネイルとチャンネル名が写り込む。都合が悪いものが入っていたら
-`scripts/make-screenshots.mjs` の `SEARCH` の検索語を変えて撮り直す。
+| 種類 | ファイル | 寸法・形式 |
+| - | - | - |
+| 提出用パッケージ | `release/NoYouTubeShorts-0.1.0.zip`（`npm run zip` で生成） | MV3 ZIP（ルート直下に `manifest.json`） |
+| ストアアイコン | `public/icons/icon-128.png` | 128×128 PNG（96×96＋16px 透過余白） |
+| スクリーンショット 1 | `assets/store/01-before-after.png` | 1280×800 PNG（アルファなし） |
+| スクリーンショット 2 | `assets/store/02-popup.png` | 1280×800 PNG（アルファなし） |
+| スクリーンショット 3 | `assets/store/03-redirect-privacy.png` | 1280×800 PNG（アルファなし） |
+| スモールプロモタイル（任意） | `assets/store/promo-small-440x280.png` | 440×280 PNG（アルファなし） |
