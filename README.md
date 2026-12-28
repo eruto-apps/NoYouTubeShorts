@@ -2,6 +2,8 @@
 
 YouTube から Shorts への導線を隠し、`/shorts/` の URL を開いたときに通常の YouTube へ戻す Chrome 拡張機能（Manifest V3）です。
 
+- **Chrome ウェブストア**: https://chromewebstore.google.com/detail/noyoutubeshorts/ipekkkbibmepoefllcgmchooojeipgko
+
 ## 機能
 
 ポップアップ画面から以下の 5 項目を個別にオン・オフできます（リロード不要で即時反映）。

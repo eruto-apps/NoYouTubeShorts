@@ -1,10 +1,10 @@
 # TODO
 
-## Chrome ウェブストアへの公開
+## Chrome ウェブストア公開状況
 
 - **拡張 ID**: `ipekkkbibmepoefllcgmchooojeipgko`
-- **公開 URL（審査通過後）**: `https://chromewebstore.google.com/detail/ipekkkbibmepoefllcgmchooojeipgko`
-- **提出済みバージョン**: `0.1.0`（2026-12-27 審査送信済み / ステータス: 審査待ち）
+- **公開 URL**: https://chromewebstore.google.com/detail/noyoutubeshorts/ipekkkbibmepoefllcgmchooojeipgko
+- **公開バージョン**: `0.1.0`（2026-12-28 公開済み）
 
 ### 完了したもの
 
@@ -16,12 +16,7 @@
 - [x] **多言語対応（7 言語）** — `en`（デフォルト）・`ja`・`zh_CN`・`zh_TW`・`es`・`ko`・`pt_BR` の `_locales` とストア掲載文（`assets/store/LISTING.md`）、`PRIVACY.md` を整備済み
 - [x] **モバイル版（`m.youtube.com`）対応と自動検証・ZIP 生成**
       — `npm run build && npm run zip && npm run verify` で提出用 ZIP 展開テストを含む 27 項目通過済み
-- [x] **デベロッパー登録・ストア審査送信** — `v0.1.0` を送信済み（審査待ち）
-
-### 審査通過後にやること
-
-- [ ] **公開後の確認** — 審査合格メールが届いたら、公開設定（自動公開 / 手動公開）を確認し、ストアページ（`https://chromewebstore.google.com/detail/ipekkkbibmepoefllcgmchooojeipgko`）から実際にインストールして動作を確認する
-- [ ] **`README.md` へストアリンクを追記** — 公開後に Chrome ウェブストアのインストールリンクを追加する
+- [x] **Chrome ウェブストア公開・`README.md` リンク追記・`v0.1.0` リリース作成**
 
 ### 公開後に意識しておくこと
 
