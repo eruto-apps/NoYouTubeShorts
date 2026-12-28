@@ -272,6 +272,27 @@ try {
 			const taggedEntries = document.querySelectorAll(
 				"[data-nys-shorts-entry]",
 			).length;
+			const taggedChips = document.querySelectorAll(
+				"ytd-search-header-renderer [data-nys-shorts-chip]",
+			).length;
+			const visibleTaggedChips = [
+				...document.querySelectorAll(
+					"ytd-search-header-renderer [data-nys-shorts-chip]",
+				),
+			].filter(
+				(el) =>
+					el.offsetParent !== null &&
+					el.getBoundingClientRect().height > 0,
+			).length;
+			const visibleOtherChips = [
+				...document.querySelectorAll(
+					"ytd-search-header-renderer yt-chip-cloud-chip-renderer:not([data-nys-shorts-chip])",
+				),
+			].filter(
+				(el) =>
+					el.offsetParent !== null &&
+					el.getBoundingClientRect().height > 0,
+			).length;
 			const styleInjected = Boolean(
 				document.getElementById("no-youtube-shorts-style"),
 			);
@@ -282,6 +303,9 @@ try {
 				firstWatchHref,
 				normalVideos,
 				taggedEntries,
+				taggedChips,
+				visibleTaggedChips,
+				visibleOtherChips,
 				styleInjected,
 			};
 		});
@@ -306,6 +330,17 @@ try {
 			"デスクトップ左メニュー（展開状態）: Shorts を検出・非表示",
 			desktopStats.taggedEntries >= 1,
 			`taggedEntries=${desktopStats.taggedEntries}`,
+		);
+		check(
+			"デスクトップ検索フィルタ: Shorts チップ非表示＆他チップ維持",
+			desktopStats.taggedChips >= 1 &&
+				desktopStats.visibleTaggedChips === 0 &&
+				desktopStats.visibleOtherChips >= 4,
+			JSON.stringify({
+				taggedChips: desktopStats.taggedChips,
+				visibleTaggedChips: desktopStats.visibleTaggedChips,
+				visibleOtherChips: desktopStats.visibleOtherChips,
+			}),
 		);
 
 		// Narrow viewport: check mini sidebar + drawer toggle
@@ -389,22 +424,31 @@ try {
 			);
 			await checkboxes.nth(3).click();
 			await page.waitForTimeout(800);
-			const afterOff = await page.evaluate(
-				() =>
-					[
-						...document.querySelectorAll(
-							'ytd-search a[href^="/shorts/"]',
-						),
-					].filter(
-						(el) =>
-							el.offsetParent !== null &&
-							el.getBoundingClientRect().height > 0,
-					).length,
-			);
+			const afterOff = await page.evaluate(() => ({
+				visibleSearchShorts: [
+					...document.querySelectorAll(
+						'ytd-search a[href^="/shorts/"]',
+					),
+				].filter(
+					(el) =>
+						el.offsetParent !== null &&
+						el.getBoundingClientRect().height > 0,
+				).length,
+				visibleShortsChips: [
+					...document.querySelectorAll(
+						"ytd-search-header-renderer [data-nys-shorts-chip]",
+					),
+				].filter(
+					(el) =>
+						el.offsetParent !== null &&
+						el.getBoundingClientRect().height > 0,
+				).length,
+			}));
 			check(
-				"ポップアップ切替(OFF): リロードなしで検索結果 Shorts が再表示",
-				afterOff > 0,
-				`visibleSearchShorts=${afterOff}`,
+				"ポップアップ切替(OFF): リロードなしで検索結果 Shorts とフィルタチップが再表示",
+				afterOff.visibleSearchShorts > 0 &&
+					afterOff.visibleShortsChips >= 1,
+				JSON.stringify(afterOff),
 			);
 
 			// Test in-page SPA click redirect while search Shorts are visible!
@@ -429,22 +473,31 @@ try {
 			await popup.bringToFront();
 			await checkboxes.nth(3).click();
 			await page.waitForTimeout(800);
-			const afterOn = await page.evaluate(
-				() =>
-					[
-						...document.querySelectorAll(
-							'ytd-search a[href^="/shorts/"]',
-						),
-					].filter(
-						(el) =>
-							el.offsetParent !== null &&
-							el.getBoundingClientRect().height > 0,
-					).length,
-			);
+			const afterOn = await page.evaluate(() => ({
+				visibleSearchShorts: [
+					...document.querySelectorAll(
+						'ytd-search a[href^="/shorts/"]',
+					),
+				].filter(
+					(el) =>
+						el.offsetParent !== null &&
+						el.getBoundingClientRect().height > 0,
+				).length,
+				visibleShortsChips: [
+					...document.querySelectorAll(
+						"ytd-search-header-renderer [data-nys-shorts-chip]",
+					),
+				].filter(
+					(el) =>
+						el.offsetParent !== null &&
+						el.getBoundingClientRect().height > 0,
+				).length,
+			}));
 			check(
-				"ポップアップ切替(ON): リロードなしで検索結果 Shorts が再び非表示",
-				afterOn === 0,
-				`visibleSearchShorts=${afterOn}`,
+				"ポップアップ切替(ON): リロードなしで検索結果 Shorts とフィルタチップが再び非表示",
+				afterOn.visibleSearchShorts === 0 &&
+					afterOn.visibleShortsChips === 0,
+				JSON.stringify(afterOn),
 			);
 			await popup.close();
 		}

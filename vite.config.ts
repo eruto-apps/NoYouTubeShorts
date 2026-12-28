@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 const manifest = defineManifest<string>({
 	manifest_version: 3,
 	name: "NoYouTubeShorts",
-	version: "0.1.0",
+	version: "0.1.1",
 	default_locale: "en",
 	description: "__MSG_extDescription__",
 	// Only `storage`, for the per-feature switches. The redirect used to need

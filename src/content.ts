@@ -15,6 +15,8 @@ const STYLE_ELEMENT_ID = "no-youtube-shorts-style";
 
 /** Marker this script puts on guide entries it has identified as Shorts. */
 const SHORTS_ENTRY_ATTR = "data-nys-shorts-entry";
+/** Marker this script puts on search filter chips identified as Shorts. */
+const SHORTS_CHIP_ATTR = "data-nys-shorts-chip";
 /** Set on entries already looked at, so the scan never re-examines them. */
 const SCANNED_ATTR = "data-nys-scanned";
 
@@ -65,10 +67,12 @@ const RULES: Record<keyof Settings, string> = {
 		ytd-search ytd-video-renderer:has(a[href^="/shorts/"]),
 		ytd-search yt-lockup-view-model:has(a[href^="/shorts/"]),
 		ytd-search ytm-shorts-lockup-view-model,
+		ytd-search-header-renderer [${SHORTS_CHIP_ATTR}],
 		ytm-search ytm-reel-shelf-renderer,
 		ytm-search grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
 		ytm-search ytm-video-with-context-renderer:has(a[href^="/shorts/"]),
-		ytm-search ytm-shorts-lockup-view-model { display: none !important; }
+		ytm-search ytm-shorts-lockup-view-model,
+		ytm-search [${SHORTS_CHIP_ATTR}] { display: none !important; }
 	`,
 
 	hideRelatedAndSubscriptions: `
@@ -169,7 +173,47 @@ chrome.storage.onChanged.addListener((_changes, area) => {
 });
 
 /**
- * Tag guide entries whose icon is the Shorts logo.
+ * YouTube's localized label for Shorts (e.g. "ショート" in ja, "Shorts" in en/ko/es/ru),
+ * learned directly from the language-independently matched guide/pivot entry so
+ * we can identify the text-only search filter chip without a hardcoded translation table.
+ */
+let localizedShortsLabel: string | undefined;
+
+/**
+ * Tag search filter chips (e.g. [All] [Shorts] [Unwatched]...) that filter by Shorts.
+ *
+ * The search header chips carry neither `href` nor SVG icons, so matching uses
+ * YouTube's own Shorts label learned from the guide plus the universal "shorts"
+ * fallback. Tagging is unconditional; hiding is controlled by `hideSearchResults` CSS.
+ */
+function tagShortsSearchChips(): void {
+	const chips = document.querySelectorAll(
+		"ytd-search-header-renderer yt-chip-cloud-chip-renderer, ytm-search ytm-chip-cloud-chip-renderer",
+	);
+	for (const chip of chips) {
+		if (chip.hasAttribute(SHORTS_CHIP_ATTR)) continue;
+		const label = (
+			chip.querySelector("#text, yt-formatted-string, .ytChipShapeChip")
+				?.textContent ??
+			chip.textContent ??
+			""
+		)
+			.trim()
+			.toLowerCase();
+		if (!label) continue;
+		if (
+			label === "shorts" ||
+			(localizedShortsLabel !== undefined &&
+				label === localizedShortsLabel)
+		) {
+			chip.setAttribute(SHORTS_CHIP_ATTR, "");
+		}
+	}
+}
+
+/**
+ * Tag guide entries whose icon is the Shorts logo, and capture YouTube's own
+ * localized Shorts label for matching text-only search filter chips.
  *
  * Tagging is unconditional; whether the tag hides anything is left to the CSS,
  * so flipping the switch off in the popup takes effect without undoing this.
@@ -178,6 +222,7 @@ function tagShortsGuideEntries(): void {
 	const entries = document.querySelectorAll(
 		`ytd-guide-entry-renderer:not([${SCANNED_ATTR}]), ytd-mini-guide-entry-renderer:not([${SCANNED_ATTR}]), ytm-pivot-bar-item-renderer:not([${SCANNED_ATTR}])`,
 	);
+	let learnedLabel = false;
 	for (const entry of entries) {
 		const d = entry.querySelector("svg path")?.getAttribute("d");
 		// ⚠ Do not mark it scanned yet when there is no icon. The entry element
@@ -186,17 +231,37 @@ function tagShortsGuideEntries(): void {
 		// expanded guide's Shorts entry permanently untagged and visible.
 		if (d === undefined || d === null) continue;
 		entry.setAttribute(SCANNED_ATTR, "");
-		if (d.startsWith(SHORTS_ICON_PATH_PREFIX)) {
+		const isShorts =
+			d.startsWith(SHORTS_ICON_PATH_PREFIX) ||
+			Boolean(entry.querySelector('a[href^="/shorts"]')) ||
+			Boolean(entry.querySelector(".pivot-shorts"));
+		if (isShorts) {
 			entry.setAttribute(SHORTS_ENTRY_ATTR, "");
+			if (localizedShortsLabel === undefined) {
+				const text = (
+					entry.querySelector(
+						"yt-formatted-string, .title, .pivot-bar-item-title",
+					)?.textContent ??
+					entry.textContent ??
+					""
+				)
+					.trim()
+					.toLowerCase();
+				if (text) {
+					localizedShortsLabel = text;
+					learnedLabel = true;
+				}
+			}
 		}
 	}
+	if (learnedLabel) tagShortsSearchChips();
 }
 
 /**
- * The guide is built the first time it is opened, so a one-off scan is not
- * enough. This watches for it — narrowly: the query above only ever looks at
- * entries it has not seen, and the callback is coalesced into one run per frame,
- * so this does not turn into a fight with YouTube's re-rendering.
+ * The guide and search filter bar are rendered dynamically, so a one-off scan
+ * is not enough. This watches for them — narrowly: guide scanning only looks at
+ * unseen entries, search header scanning inspects only the few filter chips, and
+ * callbacks are coalesced into one run per frame.
  */
 function watchForGuide(): void {
 	let queued = false;
@@ -206,6 +271,7 @@ function watchForGuide(): void {
 		requestAnimationFrame(() => {
 			queued = false;
 			tagShortsGuideEntries();
+			tagShortsSearchChips();
 		});
 	});
 	observer.observe(document.documentElement, {
@@ -213,6 +279,7 @@ function watchForGuide(): void {
 		subtree: true,
 	});
 	tagShortsGuideEntries();
+	tagShortsSearchChips();
 }
 
 if (document.documentElement) {

@@ -270,7 +270,7 @@ Needed to inject CSS that hides Shorts entry points on YouTube pages and to dete
 
 | 種類 | ファイル | 備考 |
 | - | - | - |
-| 提出用パッケージ | `release/NoYouTubeShorts-0.1.0.zip` | 7 言語 `_locales` 込み |
+| 提出用パッケージ | `release/NoYouTubeShorts-0.1.1.zip` | 7 言語 `_locales` 込み |
 | ストアアイコン | `public/icons/icon-128.png` | 128×128 PNG（16px 透過余白） |
 | 英語 / デフォルト スクショ | `assets/store/en/01-before-after.png` 〜 `03-redirect-privacy.png` | 1280×800 PNG（アルファなし） |
 | 英語 / デフォルト プロモ | `assets/store/en/promo-small-440x280.png` | 440×280 PNG（アルファなし） |
