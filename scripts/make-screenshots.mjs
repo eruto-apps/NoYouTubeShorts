@@ -71,9 +71,9 @@ const LOCALE_CONFIGS = [
 		code: "ja",
 		browserLocale: "ja-JP",
 		outDir: OUT_ROOT,
-		searchQuery: "ハンドドリップ コーヒー",
+		searchQuery: "ラテアート",
 		omniboxDisplay:
-			"https://www.youtube.com/results?search_query=ハンドドリップ+コーヒー",
+			"https://www.youtube.com/results?search_query=ラテアート",
 		font: `"Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Segoe UI", sans-serif`,
 		h1Compare: "YouTube から Shorts を隠す",
 		lblOff: "拡張なし",
