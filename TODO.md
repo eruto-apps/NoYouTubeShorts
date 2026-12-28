@@ -4,7 +4,7 @@
 
 - **拡張 ID**: `ipekkkbibmepoefllcgmchooojeipgko`
 - **公開 URL**: https://chromewebstore.google.com/detail/noyoutubeshorts/ipekkkbibmepoefllcgmchooojeipgko
-- **公開バージョン**: `0.1.0`（2026-12-28 公開済み） / `0.1.1`（検索フィルタの Shorts チップ非表示を追加、アップデート申請用 ZIP 作成済み）
+- **公開バージョン**: `0.1.0`（2026-12-28 公開済み） / `0.1.1`（2026-12-28 審査送信済み・審査待ち）
 
 ### 完了したもの
 
